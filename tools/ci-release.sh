@@ -18,8 +18,10 @@ mkdir -p "$CI_RELEASE_DIR"
 for bundle in \
 	openwrt-24.10.8-ramips-mt76x8 \
 	openwrt-25.12.5-ramips-mt76x8 \
+	openwrt-25.12.6-ramips-mt76x8 \
 	openwrt-24.10.8-ramips-mt7621 \
-	openwrt-25.12.5-ramips-mt7621; do
+	openwrt-25.12.5-ramips-mt7621 \
+	openwrt-25.12.6-ramips-mt7621; do
 	source_dir="$CI_ARTIFACT_DIR/$bundle"
 	[ -d "$source_dir" ] || { echo "missing artifact: $bundle" >&2; exit 1; }
 	(cd "$source_dir" && sha256sum -c "SHA256SUMS-$bundle")
@@ -27,7 +29,7 @@ for bundle in \
 done
 
 cp "$repo_dir/install.sh" "$CI_RELEASE_DIR/install.sh"
-[ "$(find "$CI_RELEASE_DIR" -maxdepth 1 -type f | wc -l)" -eq 5 ] || {
+[ "$(find "$CI_RELEASE_DIR" -maxdepth 1 -type f | wc -l)" -eq 7 ] || {
 	echo 'unexpected release asset count' >&2; exit 1;
 }
 grep -Fqx 'archive="$bundle.tar.gz"' "$repo_dir/install.sh" || {

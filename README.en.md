@@ -38,27 +38,27 @@ On the single-core MT7628, this avoids some worker scheduling for light incoming
 
 ## Installation
 
-The one-shot installer supports official OpenWrt 24.10.8 and 25.12.5 on `ramips/mt76x8` and `ramips/mt7621`:
+The one-shot installer supports official OpenWrt 24.10.8, 25.12.5, and 25.12.6 on `ramips/mt76x8` and `ramips/mt7621`:
 
 ```sh
-uclient-fetch -O /tmp/tarm-install.sh https://github.com/unisequence/TARM/releases/download/v0.8.0/install.sh && sh /tmp/tarm-install.sh
+uclient-fetch -O /tmp/tarm-install.sh https://github.com/unisequence/TARM/releases/download/v0.8.1/install.sh && sh /tmp/tarm-install.sh
 ```
 
 It checks the OpenWrt version, architecture, and full kernel ABI, downloads a bundle of four packages, verifies their SHA-256 checksums, and installs them. On 24.10.8 it replaces the base `dnsmasq` with `dnsmasq-full` when needed. Existing TARM settings and tunnel configuration are preserved. Other firmware versions are rejected.
 
 You need `tarm`, `luci-app-tarm`, `amneziawg-tools`, and the patched `kmod-amneziawg`. The kmod's full `kernel` dependency must match your running OpenWrt kernel ABI. A custom firmware image with a different ABI needs a kmod built from the same OpenWrt tree.
 
-[Release v0.8.0](https://github.com/unisequence/TARM/releases/tag/v0.8.0) contains one `openwrt-<version>-ramips-<target>.tar.gz` archive for each OpenWrt version and target. Each archive contains four packages and a SHA-256 manifest. Packages built with the official SDK do not fit custom firmware with a different kernel ABI; build the kmod from the same source tree as that image.
+[Release v0.8.1](https://github.com/unisequence/TARM/releases/tag/v0.8.1) contains one `openwrt-<version>-ramips-<target>.tar.gz` archive for each OpenWrt version and target. Each archive contains four packages and a SHA-256 manifest. Packages built with the official SDK do not fit custom firmware with a different kernel ABI; build the kmod from the same source tree as that image.
 
-For manual installation, check overlay space and the full kernel ABI, unpack the matching archive in `/tmp`, and verify its manifest. For example, on 25.12.5 `ramips/mt7621`:
+For manual installation, check overlay space and the full kernel ABI, unpack the matching archive in `/tmp`, and verify its manifest. For example, on 25.12.6 `ramips/mt7621`:
 
 ```sh
 df -h /overlay
 cd /tmp
-tar -xzf openwrt-25.12.5-ramips-mt7621.tar.gz
-sha256sum -c SHA256SUMS-openwrt-25.12.5-ramips-mt7621
+tar -xzf openwrt-25.12.6-ramips-mt7621.tar.gz
+sha256sum -c SHA256SUMS-openwrt-25.12.6-ramips-mt7621
 apk update
-apk add --allow-untrusted ./kmod-amneziawg-6.12.94.3.1.20260812-r3.apk ./amneziawg-tools-3.1.20260812-r1.apk ./tarm-0.8.0-r1.apk ./luci-app-tarm-0.8.0-r1.apk
+apk add --allow-untrusted ./kmod-amneziawg-6.12.112.3.1.20260812-r3.apk ./amneziawg-tools-3.1.20260812-r1.apk ./tarm-0.8.1-r1.apk ./luci-app-tarm-0.8.1-r1.apk
 ```
 
 On a clean 24.10.8 image, the base `dnsmasq` conflicts with the required `dnsmasq-full` because both own the same files. Replace it during installation:
@@ -120,9 +120,9 @@ Subscriptions accept one domain, address, or subnet per line; `#` starts a comme
 
 ## Builds and releases
 
-[GitHub Actions](.github/workflows/quality.yml) runs shell/JavaScript checks and unit tests on every push and pull request. It then builds packages in the official OpenWrt 24.10.8 and 25.12.5 SDKs for `ramips/mt76x8` and `ramips/mt7621`. SDK archives are checked against pinned SHA-256 hashes. The `amneziawg-tools` package recipe comes from a pinned [awg-openwrt](https://github.com/Slava-Shchipunov/awg-openwrt) commit. Each package set gets its own checksum file.
+[GitHub Actions](.github/workflows/quality.yml) runs shell/JavaScript checks and unit tests on every push and pull request. It then builds packages in the official OpenWrt 24.10.8, 25.12.5, and 25.12.6 SDKs for `ramips/mt76x8` and `ramips/mt7621`. SDK archives are checked against pinned SHA-256 hashes. The `amneziawg-tools` package recipe comes from a pinned [awg-openwrt](https://github.com/Slava-Shchipunov/awg-openwrt) commit. Each package set gets its own checksum file.
 
-A `vX.Y.Z` tag publishes a release only after all four builds pass. The tag must match the package and installer versions. CI checks the build and release assets; tunnel and routing behavior on a router is tested separately.
+A `vX.Y.Z` tag publishes a release only after all six builds pass. The tag must match the package and installer versions. CI checks the build and release assets; tunnel and routing behavior on a router is tested separately.
 
 ## Testing and limitations
 

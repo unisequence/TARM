@@ -38,27 +38,27 @@ TARM включает [небольшой патч](kmod-amneziawg/patches/100-u
 
 ## Установка
 
-Для официальных OpenWrt 24.10.8 и 25.12.5 на `ramips/mt76x8` и `ramips/mt7621` есть установщик в один запуск:
+Для официальных OpenWrt 24.10.8, 25.12.5 и 25.12.6 на `ramips/mt76x8` и `ramips/mt7621` есть установщик в один запуск:
 
 ```sh
-uclient-fetch -O /tmp/tarm-install.sh https://github.com/unisequence/TARM/releases/download/v0.8.0/install.sh && sh /tmp/tarm-install.sh
+uclient-fetch -O /tmp/tarm-install.sh https://github.com/unisequence/TARM/releases/download/v0.8.1/install.sh && sh /tmp/tarm-install.sh
 ```
 
 Он проверяет версию OpenWrt, архитектуру и полный ABI ядра, скачивает архив с четырьмя пакетами, сверяет SHA-256 и устанавливает их. На 24.10.8 при необходимости заменяет штатный `dnsmasq` на `dnsmasq-full`. Существующие настройки TARM и профиль туннеля сохраняются. Другие версии прошивки установщик отклоняет.
 
 Нужны `tarm`, `luci-app-tarm`, `amneziawg-tools` и патченный `kmod-amneziawg`. Ядро должно точно совпадать с зависимостью `kernel` у kmod: чужой kmod на OpenWrt не загрузится. Для собственной сборки прошивки собирайте kmod из того же дерева и с тем же kernel ABI.
 
-В [релизе v0.8.0](https://github.com/unisequence/TARM/releases/tag/v0.8.0) каждый target и версия OpenWrt имеют отдельный архив `openwrt-<версия>-ramips-<target>.tar.gz`. Внутри четыре пакета и файл SHA-256. Архивы для официальных прошивок не подходят к собственной сборке с другим ABI ядра; для неё нужен kmod из того же дерева сборки.
+В [релизе v0.8.1](https://github.com/unisequence/TARM/releases/tag/v0.8.1) каждый target и версия OpenWrt имеют отдельный архив `openwrt-<версия>-ramips-<target>.tar.gz`. Внутри четыре пакета и файл SHA-256. Архивы для официальных прошивок не подходят к собственной сборке с другим ABI ядра; для неё нужен kmod из того же дерева сборки.
 
-При ручной установке проверьте свободное место и полный ABI ядра, распакуйте подходящий архив в `/tmp` и проверьте `SHA256SUMS-*`. Ниже пример для 25.12.5 на `ramips/mt7621`:
+При ручной установке проверьте свободное место и полный ABI ядра, распакуйте подходящий архив в `/tmp` и проверьте `SHA256SUMS-*`. Ниже пример для 25.12.6 на `ramips/mt7621`:
 
 ```sh
 df -h /overlay
 cd /tmp
-tar -xzf openwrt-25.12.5-ramips-mt7621.tar.gz
-sha256sum -c SHA256SUMS-openwrt-25.12.5-ramips-mt7621
+tar -xzf openwrt-25.12.6-ramips-mt7621.tar.gz
+sha256sum -c SHA256SUMS-openwrt-25.12.6-ramips-mt7621
 apk update
-apk add --allow-untrusted ./kmod-amneziawg-6.12.94.3.1.20260812-r3.apk ./amneziawg-tools-3.1.20260812-r1.apk ./tarm-0.8.0-r1.apk ./luci-app-tarm-0.8.0-r1.apk
+apk add --allow-untrusted ./kmod-amneziawg-6.12.112.3.1.20260812-r3.apk ./amneziawg-tools-3.1.20260812-r1.apk ./tarm-0.8.1-r1.apk ./luci-app-tarm-0.8.1-r1.apk
 ```
 
 Для 24.10.8 замените штатный `dnsmasq` на `dnsmasq-full` при установке пакетов. На чистом образе эти пакеты конфликтуют из-за общих файлов:
@@ -122,9 +122,9 @@ config list 'streaming'
 
 ## Сборка и выпуск
 
-[GitHub Actions](.github/workflows/quality.yml) запускает проверки shell/JavaScript и тесты на каждом push и pull request. Затем в официальных SDK собираются пакеты для OpenWrt 24.10.8 и 25.12.5 (`ramips/mt76x8` и `ramips/mt7621`). Архивы SDK проверяются по закреплённым SHA-256; рецепт `amneziawg-tools` взят из [awg-openwrt](https://github.com/Slava-Shchipunov/awg-openwrt) на закреплённом коммите. Для каждого комплекта создаётся отдельный файл контрольных сумм.
+[GitHub Actions](.github/workflows/quality.yml) запускает проверки shell/JavaScript и тесты на каждом push и pull request. Затем в официальных SDK собираются пакеты для OpenWrt 24.10.8, 25.12.5 и 25.12.6 (`ramips/mt76x8` и `ramips/mt7621`). Архивы SDK проверяются по закреплённым SHA-256; рецепт `amneziawg-tools` взят из [awg-openwrt](https://github.com/Slava-Shchipunov/awg-openwrt) на закреплённом коммите. Для каждого комплекта создаётся отдельный файл контрольных сумм.
 
-Тег `vX.Y.Z` публикует релиз только после успешной сборки четырёх комплектов. Номер в теге должен совпадать с версиями пакетов и установщика. CI проверяет сборку и состав архивов; работу туннеля и маршрутизации на роутере проверяем отдельно.
+Тег `vX.Y.Z` публикует релиз только после успешной сборки шести комплектов. Номер в теге должен совпадать с версиями пакетов и установщика. CI проверяет сборку и состав архивов; работу туннеля и маршрутизации на роутере проверяем отдельно.
 
 ## Проверка и ограничения
 

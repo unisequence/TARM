@@ -3,7 +3,7 @@
 set -eu
 umask 077
 
-tag='v0.8.0'
+tag='v0.8.1'
 base_url="${TARM_RELEASE_BASE_URL:-https://github.com/unisequence/TARM/releases/download/$tag}"
 release_file="${TARM_RELEASE_FILE:-/etc/openwrt_release}"
 
@@ -34,21 +34,29 @@ case "${DISTRIB_RELEASE:-}:${DISTRIB_TARGET:-}" in
 		manager=apk
 		kernel_expected='6.12.94~35fb64ea09ee15c2f267bd5436b7f178-r1'
 		kernel_running='6.12.94' ;;
+	25.12.6:ramips/mt76x8)
+		manager=apk
+		kernel_expected='6.12.112~a846a534ded0ac8aee22713ce7931f3e-r1'
+		kernel_running='6.12.112' ;;
+	25.12.6:ramips/mt7621)
+		manager=apk
+		kernel_expected='6.12.112~aa81475ddbdbcc69877f69037ae40cd8-r1'
+		kernel_running='6.12.112' ;;
 	*) fail 'this OpenWrt version and target have no tested package set' ;;
 esac
 
 if [ "$manager" = opkg ]; then
 	set -- \
-		'kmod-amneziawg_6.6.144.3.1.20260812-r3_mipsel_24kc.ipk' \
+		"kmod-amneziawg_${kernel_running}.3.1.20260812-r3_mipsel_24kc.ipk" \
 		'amneziawg-tools_3.1.20260812-r1_mipsel_24kc.ipk' \
-		'tarm_0.8.0-r1_all.ipk' \
-		'luci-app-tarm_0.8.0-r1_all.ipk'
+		'tarm_0.8.1-r1_all.ipk' \
+		'luci-app-tarm_0.8.1-r1_all.ipk'
 else
 	set -- \
-		'kmod-amneziawg-6.12.94.3.1.20260812-r3.apk' \
+		"kmod-amneziawg-${kernel_running}.3.1.20260812-r3.apk" \
 		'amneziawg-tools-3.1.20260812-r1.apk' \
-		'tarm-0.8.0-r1.apk' \
-		'luci-app-tarm-0.8.0-r1.apk'
+		'tarm-0.8.1-r1.apk' \
+		'luci-app-tarm-0.8.1-r1.apk'
 fi
 
 command -v "$manager" >/dev/null 2>&1 || fail "$manager is missing"
